@@ -36,6 +36,7 @@ function browser(hash = '', options = {}) {
   }
   const api = {
     sceneNames: () => scenes.slice(), currentSceneName: () => current,
+    currentSceneId: () => 'visible-' + current,
     kSceneTransitionInstant: 0,
     showSceneNamed(target) {
       if (transitioning || !scenes.includes(target)) return;
@@ -159,4 +160,21 @@ test('initial top correction waits for pageshow and installation is idempotent',
   assert.deepEqual(b.calls, ['menu']); assert.equal(b.scrolls, 0);
   b.event('pageshow', { persisted: false }); b.flush(); assert.equal(b.scrolls, 1);
   b.flush(); assert.equal(b.scrolls, 1);
+});
+
+test('unwired reservation menu button uses the existing menu route', () => {
+  const b = browser('#reservation', { scenes: ['home', 'reservation', 'menu'] });
+  b.start();
+  const button = {
+    textContent: 'VIEW MENUS',
+    closest: () => ({ id: 'visible-reservation' }),
+  };
+  const click = { target: { closest: () => button }, defaultPrevented: false };
+  b.event('click', click);
+  b.flush();
+  assert.equal(b.window.location.hash, '#menu');
+  b.event('hashchange');
+  b.flush();
+  assert.equal(b.current, 'menu');
+  assert.equal(b.scrolls, 2);
 });

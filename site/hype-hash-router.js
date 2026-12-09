@@ -97,6 +97,20 @@
     // Hype here or interrupting their carousel/section-scroll initialization.
     schedule();
   } });
+  window.addEventListener('click', function (event) {
+    // The Reservations export has two View Menus buttons without Hype actions.
+    if (event.defaultPrevented || !ready || busy || hype.currentSceneName() !== 'reservation') return;
+    var button = event.target.closest && event.target.closest('[role="button"]');
+    if (!button || button.textContent.trim() !== 'VIEW MENUS') return;
+    var scene = button.closest('.HYPE_scene');
+    if (!scene || scene.id !== hype.currentSceneId() || !sceneFor('#menu')) return;
+    var hash = window.location.hash;
+    window.setTimeout(function () {
+      if (!event.defaultPrevented && !busy && hype.currentSceneName() === 'reservation' && window.location.hash === hash) {
+        window.location.hash = '#menu';
+      }
+    }, 0);
+  });
   window.addEventListener('popstate', function () { request(true); });
   window.addEventListener('hashchange', function () { request(false); });
   window.addEventListener('pageshow', function (event) {
